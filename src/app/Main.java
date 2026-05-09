@@ -4,39 +4,61 @@ import java.util.Scanner;
 
 public class Main {
 
-    static double balance;
-
     public static void main(String[] args) {
-        balance = getBalance();
-        validateAmount(balance, getAmount());
+
+        double balance = getBalance();
+
+        double amount = getAmount(balance);
+
+        validateAmount(balance, amount);
     }
 
     private static double getBalance() {
         return 1000.00;
     }
 
-    private static double getAmount() {
-        System.out.printf("Balance is USD %.2f.%n" +
-                "Enter purchase amount, USD: ", balance);
+    private static double getAmount(double balance) {
+
         Scanner scanner = new Scanner(System.in);
-        return scanner.nextDouble();
+
+        System.out.printf(
+                "Balance is USD %.2f.%nEnter purchase amount, USD: ",
+                balance
+        );
+
+        if (!scanner.hasNextDouble()) {
+            System.out.println("Invalid input! Enter a number.");
+            System.exit(0);
+        }
+
+        double amount = scanner.nextDouble();
+
+        if (amount <= 0) {
+            System.out.println("Amount must be greater than zero!");
+            System.exit(0);
+        }
+
+        return amount;
     }
 
     private static void validateAmount(double balance, double withdrawal) {
+
         if (withdrawal > balance) {
-            try {
-                throw new FundsException("Insufficient funds!");
-            } catch (FundsException ex) {
-                System.out.println(ex.getMessage());
-            }
+
+            System.out.println("Insufficient funds!");
+
         } else {
-            balance = getBalance(balance, withdrawal);
-            System.out.printf("Funds are OK. Purchase paid." +
-                    "%nBalance is USD %.2f", balance);
+
+            balance = calculateBalance(balance, withdrawal);
+
+            System.out.printf(
+                    "Funds are OK. Purchase paid.%nBalance is USD %.2f",
+                    balance
+            );
         }
     }
 
-    private static double getBalance(double balance, double withdrawal) {
+    private static double calculateBalance(double balance, double withdrawal) {
         return balance - withdrawal;
     }
 }
